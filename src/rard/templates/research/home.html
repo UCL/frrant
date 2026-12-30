@@ -26,15 +26,18 @@
 </div>
 <div class='my-5'>
     <p>
-        You are currently editing {{ request.user.objectlock_set.count }} item{{ request.user.objectlock_set.count|pluralize }}
+        You are currently editing {{ active_locks|length }} item{{ active_locks|length|pluralize }}
     </p>
 
     <ul class="list-group list-group-flush">
-    {% for lock in request.user.objectlock_set.all %}
+    {% for lock in active_locks %}
         <li class="rard-list-item border-0  d-flex justify-content-between align-items-center">
             <div>
                 <a class='mr-2' href='{{ lock.content_object.get_absolute_url }}'>{{ lock.content_object|safe }}</a>
                 {% include 'research/partials/render_lock_request_info.html' %}
+                {% if lock.locked_until %}
+                    <small class='text-muted'>{% trans 'Lock expires in' %} {{ lock.locked_until|timeuntil }}</small>
+                {% endif %}
             </div>
             <div>
                 <span class='badge badge-secondary badge-pill'>{{ lock.content_object|get_object_class }}</span>
